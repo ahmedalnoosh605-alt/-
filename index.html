@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAA | المستشار الجامعي الذكي - نظام القبول</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0f0d;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Tahoma', 'Cairo', sans-serif;
+        }
+
+        /* ========== الشاشة الرئيسية (اختيار نوع المستخدم) ========== */
+        .landing-screen {
+            width: 100%;
+            max-width: 800px;
+            height: 100vh;
+            max-height: 700px;
+            background: #1a1a2a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .landing-screen h1 {
+            color: #ffd700;
+            font-size: 2rem;
+            text-align: center;
+        }
+
+        .landing-screen p {
+            color: #ccc;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .role-buttons {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .role-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .student-btn {
+            background: #2a6f4f;
+            color: white;
+        }
+
+        .student-btn:hover {
+            background: #3a8f6a;
+            transform: scale(1.05);
+        }
+
+        .admin-btn {
+            background: #ffd700;
+            color: #1a3a24;
+        }
+
+        .admin-btn:hover {
+            background: #ffe44d;
+            transform: scale(1.05);
+        }
+
+        /* ========== شاشة الشات بوت (الطالب) ========== */
+        .chat-screen {
+            width: 100%;
+            max-width: 800px;
+            height: 100vh;
+            max-height: 700px;
+            background: #1a1a2a;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            background: #16213e;
+            border-bottom: 1px solid #2a6f4f;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            color: #2a6f4f;
+            font-size: 1rem;
+        }
+
+        .logout-btn {
+            background: #8b0000;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #0f0f1a;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .user {
+            background: #2a6f4f;
+            color: white;
+            align-self: flex-end;
+            border-radius: 20px 20px 5px 20px;
+        }
+
+        .bot {
+            background: #2d2d3a;
+            color: #e4e4e7;
+            align-self: flex-start;
+            border-radius: 20px 20px 20px 5px;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 16px;
+            background: #16213e;
+            gap: 10px;
+            border-top: 1px solid #2a6f4f;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            background: #0f0f1a;
+            border: 1px solid #2a6f4f;
+            border-radius: 28px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .input-area button {
+            background: #2a6f4f;
+            border: none;
+            padding: 0 20px;
+            border-radius: 28px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ========== شاشة تسجيل دخول المدير ========== */
+        .admin-login-screen {
+            width: 100%;
+            max-width: 400px;
+            background: #1a1a2a;
+            display: none;
+            flex-direction: column;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .admin-login-screen h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+
+        .admin-login-screen input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+            background: #2d2d3a;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .admin-login-screen button {
+            background: #2a6f4f;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .error-msg {
+            color: #ff6666;
+            margin-top: 10px;
+        }
+
+        /* ========== لوحة تحكم المدير ========== */
+        .admin-dashboard {
+            width: 100%;
+            max-width: 900px;
+            height: 100vh;
+            max-height: 700px;
+            background: #1a1a2a;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .admin-header {
+            padding: 15px 20px;
+            background: #16213e;
+            border-bottom: 1px solid #ffd700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h2 {
+            color: #ffd700;
+        }
+
+        .admin-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: #0f0f1a;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #2a6f4f;
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #ffd700;
+            font-size: 1.8rem;
+        }
+
+        .stat-card p {
+            color: #ccc;
+        }
+
+        .search-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-area input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            background: #2d2d3a;
+            color: white;
+        }
+
+        .search-area button {
+            background: #2a6f4f;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .export-btn {
+            background: #ffd700;
+            color: #1a3a24;
+        }
+
+        .applications-table {
+            background: #0f0f1a;
+            border-radius: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #2a6f4f;
+        }
+
+        th {
+            background: #16213e;
+            color: #ffd700;
+        }
+
+        td {
+            color: #ccc;
+        }
+
+        .delete-admin {
+            background: #8b0000;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .messages::-webkit-scrollbar, .admin-content::-webkit-scrollbar {
+            width: 5px;
+        }
+        .messages::-webkit-scrollbar-track, .admin-content::-webkit-scrollbar-track {
+            background: #2a2a3a;
+        }
+        .messages::-webkit-scrollbar-thumb, .admin-content::-webkit-scrollbar-thumb {
+            background: #2a6f4f;
+        }
+
+        /* Modal and Form Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #1a1a2a;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            border: 1px solid #ffd700;
+        }
+        .modal-content h3 { color: #ffd700; margin-bottom: 15px; }
+        .modal-content p { color: #ccc; margin-bottom: 20px; line-height: 1.8; }
+        .modal-content button {
+            background: #2a6f4f;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .form-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .form-container {
+            background: #1a1a2a;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            margin: auto;
+            border: 1px solid #ffd700;
+        }
+        .form-container h2 { color: #ffd700; margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; color: #ccc; margin-bottom: 5px; }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #2a6f4f;
+            background: #0f0f1a;
+            color: white;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #2a6f4f;
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .back-btn { background: #444; }
+    </style>
+</head>
+<body>
+    <!-- شاشة اختيار نوع المستخدم -->
+    <div class="landing-screen" id="landingScreen">
+        <h1>🎓 المستشار الجامعي SAA</h1>
+        <p>نظام أتمتة القبول الجامعي - جامعات السودان (الخرطوم)</p>
+        <div class="role-buttons">
+            <button class="role-btn student-btn" onclick="showStudentChat()">🎓 طالب</button>
+            <button class="role-btn admin-btn" onclick="showAdminLogin()">👨‍💼 مدير النظام</button>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل دخول المدير -->
+    <div class="admin-login-screen" id="adminLoginScreen">
+        <h2>🔐 تسجيل دخول المدير</h2>
+        <input type="text" id="adminUsername" placeholder="اسم المستخدم">
+        <input type="password" id="adminPassword" placeholder="كلمة المرور">
+        <button onclick="adminLogin()">دخول</button>
+        <div class="error-msg" id="loginError"></div>
+        <button onclick="backToLanding()" style="background:#444; margin-top:10px;">🔙 رجوع</button>
+    </div>
+
+    <!-- شاشة الشات بوت (الطالب) -->
+    <div class="chat-screen" id="chatScreen">
+        <div class="chat-header">
+            <h2>🎓 SAA - المستشار الجامعي (جامعات السودان)</h2>
+            <button class="logout-btn" onclick="logout()">🚪 خروج</button>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="اكتب سؤالك هنا..." autocomplete="off">
+            <button onclick="sendMessage()">إرسال</button>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم المدير -->
+    <div class="admin-dashboard" id="adminDashboard">
+        <div class="admin-header">
+            <h2>👨‍💼 لوحة تحكم المدير - طلبات القبول</h2>
+            <button class="logout-btn" onclick="logout()">🚪 خروج</button>
+        </div>
+        <div class="admin-content">
+            <div class="stats" id="statsContainer"></div>
+            <div class="search-area">
+                <input type="text" id="adminSearch" placeholder="🔍 بحث بالاسم أو التخصص أو الجامعة...">
+                <button onclick="searchAdminApplications()">بحث</button>
+                <button onclick="loadAdminApplications()">الكل</button>
+                <button class="export-btn" onclick="exportToCSV()">📥 تصدير Excel</button>
+            </div>
+            <div class="applications-table" id="adminTableContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الجامعات مع المرادفات
+        const universitiesData = {
+            "جامعة الخرطوم": { keywords: ["الخرطوم", "جامعة الخرطوم", "خرطوم"], majors: { "الطب البشري": 92, "طب الأسنان": 90, "الصيدلة": 88, "الهندسة": 85, "الذكاء الاصطناعي": 82, "علوم الحاسوب": 80, "إدارة الأعمال": 75 } },
+            "جامعة أم درمان الإسلامية": { keywords: ["ام درمان", "أم درمان", "الاسلامية", "امدرمان"], majors: { "الطب البشري": 90, "طب الأسنان": 88, "الصيدلة": 85, "الهندسة": 82, "علوم الحاسوب": 78, "إدارة الأعمال": 72 } },
+            "جامعة السودان للعلوم والتكنولوجيا": { keywords: ["السودان للعلوم", "العلوم والتكنولوجيا", "سودان علوم"], majors: { "الهندسة": 84, "الذكاء الاصطناعي": 80, "علوم الحاسوب": 79, "هندسة النفط": 83 } },
+            "جامعة النيلين": { keywords: ["النيلين", "جامعة النيلين"], majors: { "الطب البشري": 88, "طب الأسنان": 86, "الصيدلة": 84, "الهندسة": 80, "علوم الحاسوب": 76 } },
+            "جامعة الأحفاد للبنات": { keywords: ["الاحفاد", "أحفاد"], majors: { "إدارة الأعمال": 78, "علوم الحاسوب": 75, "الصيدلة": 82, "الإعلام": 72 } },
+            "جامعة الزعيم الأزهري": { keywords: ["الزعيم", "الازهري", "الزعيم الأزهري"], majors: { "الطب البشري": 86, "الهندسة": 78, "علوم الحاسوب": 74, "الزراعة": 70 } },
+            "جامعة الرباط الوطني": { keywords: ["الرباط", "رباط وطني"], majors: { "طب الأسنان": 84, "الصيدلة": 80, "الهندسة": 76, "علوم الحاسوب": 72 } },
+            "جامعة العلوم الطبية والتكنولوجيا": { keywords: ["العلوم الطبية", "الطبية"], majors: { "الطب البشري": 87, "طب الأسنان": 85, "الصيدلة": 83, "التمريض": 78 } }
+        };
+
+        const allMajors = ["الطب البشري", "طب الأسنان", "الصيدلة", "الهندسة", "الذكاء الاصطناعي", "علوم الحاسوب", "إدارة الأعمال", "هندسة النفط", "الإعلام", "الزراعة", "التمريض"];
+        
+        // بيانات الطالب
+        let studentName = "", studentPercent = 0, waitingForName = true, waitingForPercent = false;
+        let selectedMajor = "", selectedUniversity = "";
+
+        // بيانات تسجيل الدخول (ثابتة للمدير)
+        const ADMIN_USERNAME = "admin";
+        const ADMIN_PASSWORD = "admin123";
+
+        // ========== دوال التنقل ==========
+        function showStudentChat() {
+            document.getElementById("landingScreen").style.display = "none";
+            document.getElementById("adminLoginScreen").style.display = "none";
+            document.getElementById("adminDashboard").style.display = "none";
+            document.getElementById("chatScreen").style.display = "flex";
+            resetStudentState();
+        }
+
+        function showAdminLogin() {
+            document.getElementById("landingScreen").style.display = "none";
+            document.getElementById("adminLoginScreen").style.display = "flex";
+            document.getElementById("adminDashboard").style.display = "none";
+            document.getElementById("chatScreen").style.display = "none";
+            document.getElementById("loginError").innerText = "";
+            document.getElementById("adminUsername").value = "";
+            document.getElementById("adminPassword").value = "";
+        }
+
+        function backToLanding() {
+            document.getElementById("landingScreen").style.display = "flex";
+            document.getElementById("adminLoginScreen").style.display = "none";
+            document.getElementById("adminDashboard").style.display = "none";
+            document.getElementById("chatScreen").style.display = "none";
+        }
+
+        function adminLogin() {
+            let username = document.getElementById("adminUsername").value.trim();
+            let password = document.getElementById("adminPassword").value.trim();
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                document.getElementById("adminLoginScreen").style.display = "none";
+                document.getElementById("adminDashboard").style.display = "flex";
+                loadAdminApplications();
+            } else {
+                document.getElementById("loginError").innerText = "❌ اسم المستخدم أو كلمة المرور غير صحيحة";
+            }
+        }
+
+        function logout() {
+            resetStudentState();
+            document.getElementById("landingScreen").style.display = "flex";
+            document.getElementById("adminLoginScreen").style.display = "none";
+            document.getElementById("adminDashboard").style.display = "none";
+            document.getElementById("chatScreen").style.display = "none";
+        }
+
+        function resetStudentState() {
+            studentName = "";
+            studentPercent = 0;
+            waitingForName = true;
+            waitingForPercent = false;
+            selectedMajor = "";
+            selectedUniversity = "";
+            document.getElementById("messages").innerHTML = `<div class="message bot">👋 مرحباً! اكتب اسمك الكامل لنبدأ...</div>`;
+            document.getElementById("userInput").value = "";
+        }
+
+        // ========== دوال البحث عن الجامعة والتخصص ==========
+        function findUniversity(text) {
+            for (let uni in universitiesData) {
+                for (let k of universitiesData[uni].keywords) {
+                    if (text.includes(k)) return uni;
+                }
+            }
+            return null;
+        }
+
+        function findMajor(text, universityName) {
+            let searchText = text.toLowerCase();
+            let availableMajors = universityName ? Object.keys(universitiesData[universityName].majors) : allMajors;
+            for (let major of availableMajors) {
+                if (searchText.includes(major.toLowerCase())) return major;
+            }
+            let majorKeywords = {
+                "طب بشري": "الطب البشري", "بشري": "الطب البشري", "طب": "الطب البشري",
+                "أسنان": "طب الأسنان", "اسنان": "طب الأسنان",
+                "صيدلة": "الصيدلة",
+                "هندسة": "الهندسة", "مهندس": "الهندسة",
+                "ذكاء اصطناعي": "الذكاء الاصطناعي", "ai": "الذكاء الاصطناعي",
+                "حاسوب": "علوم الحاسوب", "كمبيوتر": "علوم الحاسوب",
+                "إدارة أعمال": "إدارة الأعمال", "ادارة": "إدارة الأعمال", "تجارة": "إدارة الأعمال",
+                "نفط": "هندسة النفط", "بترول": "هندسة النفط",
+                "إعلام": "الإعلام", "زراعة": "الزراعة", "تمريض": "التمريض"
+            };
+            for (let [key, major] of Object.entries(majorKeywords)) {
+                if (searchText.includes(key) && availableMajors.includes(major)) return major;
+            }
+            return null;
+        }
+
+        // ========== دوال الشات بوت ==========
+        function getSuitableMajors() {
+            let results = [];
+            for (let uni in universitiesData) {
+                for (let major in universitiesData[uni].majors) {
+                    let req = universitiesData[uni].majors[major];
+                    if (studentPercent >= req) results.push({ uni, major, req });
+                }
+            }
+            if (results.length === 0) return `❌ ${studentName}، للأسف نسبتك ${studentPercent}% أقل من كل التخصصات.\n💡 يمكنك التقديم في الكليات المتوسطة أو الجامعات الخاصة.`;
+            results.sort((a,b) => b.req - a.req);
+            let text = `🎓 ${studentName}، التخصصات المناسبة لنسبتك ${studentPercent}%:\n\n`;
+            for (let r of results.slice(0,8)) text += `✅ ${r.major} - ${r.uni} (${r.req}%)\n`;
+            text += `\n📝 للتقديم اكتب: "أريد التقديم في [التخصص] بجامعة [الاسم]"`;
+            return text;
+        }
+
+        function handleApplicationRequest(fullMessage) {
+            let { major, university } = extractMajorAndUniversity(fullMessage);
+            if (!university) return `❌ ${studentName}، لم أتعرف على اسم الجامعة.\n\nالجامعات المتاحة:\n${Object.keys(universitiesData).join("\n")}`;
+            if (!major) return `❌ ${studentName}، لم أتعرف على اسم التخصص.\n\nالتخصصات المتاحة في ${university}:\n${Object.keys(universitiesData[university].majors).join("\n")}`;
+            
+            let required = universitiesData[university].majors[major];
+            if (studentPercent >= required) {
+                // ✅ تم اختيار التخصص والجامعة بنجاح
+                selectedMajor = major;
+                selectedUniversity = university;
+                
+                // إظهار نافذة التهنئة التي تحتوي على زر "تعبئة الاستمارة"
+                const congratsText = `🎉 مبروك ${studentName}!\n✅ أنت مؤهل لتخصص ${major}\n✅ في ${university}\n✅ نسبتك: ${studentPercent}%\n✅ الحد الأدنى: ${required}%\n\nاضغط على زر "تعبئة الاستمارة" لإكمال بياناتك.`;
+                document.getElementById("congratsText").innerHTML = congratsText;
+                document.getElementById("congratsModal").style.display = "flex";
+                return `🎉 مبارك! أنت مؤهل لتخصص ${major} في ${university}. اضغط على زر "تعبئة الاستمارة" لإكمال طلبك.`;
+            } else {
+                return `❌ ${studentName}، للأسف نسبتك ${studentPercent}% أقل من ${required}% المطلوبة.`;
+            }
+        }
+
+        function extractMajorAndUniversity(text) {
+            let university = findUniversity(text);
+            let major = findMajor(text, university);
+            return { major, university };
+        }
+
+        // ========== دوال قاعدة البيانات (LocalStorage) ==========
+        function saveApplicationToDB(name, phone, email, city, major, university, percent) {
+            let apps = JSON.parse(localStorage.getItem("saa_applications")) || [];
+            apps.push({ id: Date.now(), name, phone, email, city, major, university, percent, date: new Date().toLocaleString("ar-EG") });
+            localStorage.setItem("saa_applications", JSON.stringify(apps));
+        }
+
+        function loadAdminApplications() {
+            let apps = JSON.parse(localStorage.getItem("saa_applications")) || [];
+            displayAdminTable(apps);
+            updateStats(apps);
+        }
+
+        function searchAdminApplications() {
+            let keyword = document.getElementById("adminSearch").value.trim().toLowerCase();
+            let apps = JSON.parse(localStorage.getItem("saa_applications")) || [];
+            if (!keyword) return displayAdminTable(apps);
+            let filtered = apps.filter(a => a.name.toLowerCase().includes(keyword) || a.major.toLowerCase().includes(keyword) || a.university.toLowerCase().includes(keyword));
+            displayAdminTable(filtered);
+            updateStats(filtered);
+        }
+
+        function updateStats(apps) {
+            let container = document.getElementById("statsContainer");
+            let total = apps.length;
+            let universities = [...new Set(apps.map(a => a.university))];
+            let majors = [...new Set(apps.map(a => a.major))];
+            container.innerHTML = `
+                <div class="stat-card"><h3>${total}</h3><p>إجمالي الطلبات</p></div>
+                <div class="stat-card"><h3>${universities.length}</h3><p>جامعات تقدّم فيها الطلاب</p></div>
+                <div class="stat-card"><h3>${majors.length}</h3><p>تخصصات تم التقديم عليها</p></div>
+            `;
+        }
+
+        function displayAdminTable(apps) {
+            let container = document.getElementById("adminTableContainer");
+            if (apps.length === 0) {
+                container.innerHTML = `<p style="text-align:center;color:#888;padding:40px;">📭 لا توجد طلبات مسجلة حتى الآن</p>`;
+                return;
+            }
+            let html = `<table>
+                <tr><th>#</th><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>المحافظة</th><th>التخصص</th><th>الجامعة</th><th>النسبة</th><th>التاريخ</th><th>حذف</th></tr>`;
+            apps.forEach((a, index) => {
+                html += `<tr>
+                    <td>${index + 1}</td>
+                    <td>${a.name}</td>
+                    <td>${a.phone}</td>
+                    <td>${a.email}</td>
+                    <td>${a.city}</td>
+                    <td>${a.major}</td>
+                    <td>${a.university}</td>
+                    <td>${a.percent}%</td>
+                    <td>${a.date}</td>
+                    <td><button class="delete-admin" onclick="deleteAdminApp(${a.id})">🗑️</button></td>
+                </tr>`;
+            });
+            html += `</table>`;
+            container.innerHTML = html;
+        }
+
+        function deleteAdminApp(id) {
+            let apps = JSON.parse(localStorage.getItem("saa_applications")) || [];
+            let newApps = apps.filter(a => a.id !== id);
+            localStorage.setItem("saa_applications", JSON.stringify(newApps));
+            loadAdminApplications();
+        }
+
+        function exportToCSV() {
+            let apps = JSON.parse(localStorage.getItem("saa_applications")) || [];
+            if (apps.length === 0) { alert("لا توجد بيانات للتصدير"); return; }
+            let headers = ["الاسم", "الهاتف", "البريد", "المحافظة", "التخصص", "الجامعة", "النسبة", "التاريخ"];
+            let rows = apps.map(a => [a.name, a.phone, a.email, a.city, a.major, a.university, a.percent + "%", a.date]);
+            let csvContent = headers.join(",") + "\n" + rows.map(row => row.join(",")).join("\n");
+            let blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "طلبات_القبول.csv";
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // ========== دوال النوافذ المنبثقة والنماذج ==========
+        function goToStudentForm() {
+            // التحقق من أن الطالب قد اختار التخصص والجامعة بالفعل
+            if (!selectedMajor || !selectedUniversity) {
+                alert("❌ يرجى أولاً اختيار التخصص والجامعة من خلال كتابة:\n'أريد التقديم في [التخصص] بجامعة [الاسم]'");
+                closeCongratsModal();
+                return;
+            }
+            
+            closeCongratsModal();
+            document.getElementById("formScreen").style.display = "flex";
+            document.getElementById("chatScreen").style.display = "none";
+            document.getElementById("acceptedMajor").value = selectedMajor;
+            document.getElementById("universityName").value = selectedUniversity;
+            document.getElementById("studentPercent").value = studentPercent + "%";
+        }
+
+        function closeCongratsModal() {
+            const modal = document.getElementById("congratsModal");
+            if (modal) modal.style.display = "none";
+        }
+
+        function submitStudentForm() {
+            let name = document.getElementById("fullName").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let city = document.getElementById("city").value.trim();
+            let major = document.getElementById("acceptedMajor").value;
+            let university = document.getElementById("universityName").value;
+            
+            if (!name || !phone || !email || !city) { alert("❌ املأ جميع الحقول"); return; }
+            if (!/^[0-9]{9,15}$/.test(phone)) { alert("❌ رقم هاتف غير صحيح (9-15 رقم)"); return; }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("❌ بريد إلكتروني غير صحيح"); return; }
+            
+            saveApplicationToDB(name, phone, email, city, major, university, studentPercent);
+            alert(`✅ تم حفظ استمارة ${name}\n📌 سيتم التواصل معك قريباً`);
+            
+            // تفريغ الحقول والعودة إلى الشات
+            document.getElementById("fullName").value = "";
+            document.getElementById("phone").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("city").value = "";
+            backToChatFromForm();
+        }
+
+        function backToChatFromForm() {
+            document.getElementById("formScreen").style.display = "none";
+            document.getElementById("chatScreen").style.display = "flex";
+            let d = document.getElementById("messages");
+            let m = document.createElement("div"); 
+            m.className = "message bot"; 
+            m.innerHTML = "🔄 تم العودة للشات"; 
+            d.appendChild(m); 
+            d.scrollTop = d.scrollHeight;
+        }
+
+        // دالة إرسال الرسالة في الشات
+        function sendMessage() {
+            let input = document.getElementById('userInput');
+            let msg = input.value.trim();
+            if (!msg) return;
+            let msgs = document.getElementById('messages');
+            let userDiv = document.createElement('div'); userDiv.className = 'message user'; userDiv.innerText = msg; msgs.appendChild(userDiv);
+            input.value = ''; msgs.scrollTop = msgs.scrollHeight;
+            
+            setTimeout(() => {
+                let reply = "";
+                if (waitingForName && !studentName) {
+                    studentName = msg; waitingForName = false; waitingForPercent = true;
+                    reply = `👋 أهلاً ${studentName}\n📊 أدخل نسبتك المئوية (رقم من 0-100)`;
+                } 
+                else if (waitingForPercent) {
+                    let p = parseFloat(msg);
+                    if (!isNaN(p) && p>=0 && p<=100) { 
+                        studentPercent = p; 
+                        waitingForPercent = false; 
+                        reply = `✅ تم التسجيل\n🎓 ${studentName} (${studentPercent}%)\n\n📌 "التخصصات المناسبة" - لمعرفة ما يناسبك\n📌 "هل أنا مؤهل للطب؟"\n📌 للتقديم: "أريد التقديم في الطب بجامعة الخرطوم"`; 
+                    }
+                    else reply = `⚠️ ${studentName} أدخل نسبة صحيحة (0-100)`;
+                } 
+                else {
+                    let lower = msg.toLowerCase();
+                    if (lower.includes('تقديم') || lower.includes('اريد التقديم')) {
+                        reply = handleApplicationRequest(msg);
+                    }
+                    else if (lower.includes('التخصصات المناسبة') || lower.includes('ما يناسبني')) {
+                        reply = getSuitableMajors();
+                    }
+                    else if (lower.includes('هل أنا مؤهل')) { 
+                        let found = findMajor(msg, null); 
+                        reply = found ? `✅ ${studentName}، استفسارك عن تخصص ${found} - اكتب "التخصصات المناسبة" لمعرفة ما يناسب نسبتك` : `🎯 اكتب "هل أنا مؤهل للطب؟"`; 
+                    }
+                    else if (lower.includes('التخصصات') && !lower.includes('المناسبة')) {
+                        reply = `📚 التخصصات: ${allMajors.join(", ")}`;
+                    }
+                    else if (lower.includes('الجامعات')) {
+                        reply = `🏛️ الجامعات:\n${Object.keys(universitiesData).join("\n")}`;
+                    }
+                    else if (lower.includes('نسب القبول')) { 
+                        let r = ""; 
+                        for(let u in universitiesData){ 
+                            r += `\n🏛️ ${u}:\n`; 
+                            for(let m in universitiesData[u].majors) 
+                                r += `   • ${m}: ${universitiesData[u].majors[m]}%\n`; 
+                        } 
+                        reply = r; 
+                    }
+                    else {
+                        reply = `🎓 ${studentName}\n\n📌 "التخصصات المناسبة"\n📌 "الجامعات"\n📌 "نسب القبول"\n📌 "أريد التقديم في الطب بجامعة الخرطوم"`;
+                    }
+                }
+                let botDiv = document.createElement('div'); botDiv.className = 'message bot'; botDiv.innerHTML = reply; msgs.appendChild(botDiv); msgs.scrollTop = msgs.scrollHeight;
+            }, 400);
+        }
+
+        // إضافة العناصر الديناميكية (Modal و Form) بعد تحميل الصفحة
+        function initializeUI() {
+            // Modal HTML
+            if (!document.getElementById("congratsModal")) {
+                const modalHtml = `<div class="modal" id="congratsModal">
+                    <div class="modal-content">
+                        <h3>🎉 مبروك!</h3>
+                        <p id="congratsText"></p>
+                        <button onclick="goToStudentForm()">📝 تعبئة الاستمارة</button>
+                        <button onclick="closeCongratsModal()" style="background:#444; margin-top:10px;">🔙 إلغاء</button>
+                    </div>
+                </div>`;
+                document.body.insertAdjacentHTML("beforeend", modalHtml);
+            }
+            
+            // Form HTML
+            if (!document.getElementById("formScreen")) {
+                const formHtml = `<div class="form-screen" id="formScreen" style="display:none;">
+                    <div class="form-container">
+                        <h2>📝 استمارة القبول الجامعي</h2>
+                        <div class="form-group"><label>الاسم الكامل</label><input type="text" id="fullName" placeholder="الاسم الثلاثي"></div>
+                        <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="phone" placeholder="0912345678"></div>
+                        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="email" placeholder="example@email.com"></div>
+                        <div class="form-group"><label>المحافظة</label><input type="text" id="city" placeholder="المحافظة"></div>
+                        <div class="form-group"><label>التخصص</label><input type="text" id="acceptedMajor" readonly></div>
+                        <div class="form-group"><label>الجامعة</label><input type="text" id="universityName" readonly></div>
+                        <div class="form-group"><label>النسبة</label><input type="text" id="studentPercent" readonly></div>
+                        <button class="submit-btn" onclick="submitStudentForm()">💾 حفظ الاستمارة</button>
+                        <button class="submit-btn back-btn" onclick="backToChatFromForm()">🔙 رجوع للشات</button>
+                    </div>
+                </div>`;
+                document.body.insertAdjacentHTML("beforeend", formHtml);
+            }
+        }
+
+        // ربط الأحداث
+        document.getElementById('userInput')?.addEventListener('keypress', e => { if (e.key === 'Enter') sendMessage(); });
+        
+        // تهيئة الواجهة
+        initializeUI();
+    </script>
+</body>
+  </html>
